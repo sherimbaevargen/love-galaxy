@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Айбике</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    background: black;
+    overflow: hidden;
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    touch-action: none;
+    user-select: none;
+}
+
+canvas {
+    display: block;
+}
+
+#start {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: black;
+    z-index: 10;
+    transition: opacity 1.5s;
+    padding: 20px;
+}
+
+#start h1 {
+    color: white;
+    font-weight: 200;
+    font-size: 48px;
+    letter-spacing: 12px;
+    margin-bottom: 20px;
+    text-shadow: 0 0 25px rgba(255, 120, 200, 0.8);
+    animation: glow 3s ease-in-out infinite;
+}
+
+@keyframes glow {
+    0%, 100% { text-shadow: 0 0 15px rgba(255, 120, 200, 0.5); }
+    50% { text-shadow: 0 0 35px rgba(255, 120, 200, 1); }
+}
+
+#start p {
+    color: rgba(255, 255, 255, 0.6);
+    font-weight: 300;
+    font-size: 16px;
+    letter-spacing: 1px;
+    margin-bottom: 40px;
+}
+
+#start button {
+    background: transparent;
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    padding: 12px 40px;
+    font-size: 16px;
+    letter-spacing: 3px;
+    font-weight: 300;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#start button:hover {
+    background: white;
+    color: black;
+}
+
+#start .small {
+    position: absolute;
+    bottom: 30px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.35);
+    margin: 0;
+}
+
+#flash {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: white;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 8;
+}
+
+.bar {
+    position: fixed;
+    left: 0;
+    width: 100%;
+    height: 0;
+    background: black;
+    z-index: 4;
+    transition: height 2s ease;
+    pointer-events: none;
+}
+
+#barTop {
+    top: 0;
+}
+
+#barBottom {
+    bottom: 0;
+}
+
+body.cinema .bar {
+    height: 10vh;
+}
+
+#caption {
+    position: fixed;
+    bottom: 13vh;
+    left: 0;
+    width: 100%;
+    padding: 0 25px;
+    text-align: center;
+    color: white;
+    font-weight: 300;
+    font-size: 19px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    line-height: 1.6;
+    opacity: 0;
+    transition: opacity 1.2s;
+    pointer-events: none;
+    z-index: 5;
+    text-shadow: 0 0 20px rgba(255, 120, 200, 0.8);
+}
+
+#final {
+    position: fixed;
+    bottom: 7%;
+    left: 0;
+    width: 100%;
+    padding: 0 25px;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 2.5s;
+    pointer-events: none;
+    z-index: 5;
+}
+
+#final h2 {
+    color: white;
+    font-weight: 300;
+    font-size: 22px;
+    letter-spacing: 1px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    text-shadow: 0 0 20px rgba(255, 120, 200, 0.9);
+}
+
+#final .sign {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 15px;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+}
+
+#final .hint {
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 13px;
+    letter-spacing: 1px;
+    animation: pulse 2s infinite;
+}
+
+.love {
+    position: fixed;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 6;
+    text-align: center;
+    color: white;
+    white-space: nowrap;
+    animation: loveUp 3.5s ease-out forwards;
+}
+
+.love .word {
+    font-size: 26px;
+    font-weight: 300;
+    text-shadow: 0 0 15px #ff5fa8, 0 0 30px #ff5fa8;
+}
+
+.love .lang {
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-top: 4px;
+    color: rgba(255, 255, 255, 0.6);
+    text-transform: uppercase;
+}
+
+@keyframes loveUp {
+    0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
+    15% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -160%) scale(1.05); }
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+}
+</style>
+</head>
+<body>
+
+<div id="start">
+    <h1>АЙБИКЕ</h1>
+    <p>I have something for you</p>
+    <button id="startBtn">open</button>
+    <p class="small">turn the sound on and watch it in the dark</p>
+</div>
+
+<div class="bar" id="barTop"></div>
+<div class="bar" id="barBottom"></div>
+<div id="flash"></div>
+<div id="caption"></div>
+
+<div id="final">
+    <h2>You are the most beautiful thing in this universe</h2>
+    <div class="sign">— Argen</div>
+    <div class="hint">tap the heart</div>
+</div>
+
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+}
+</script>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+const NAME = "АЙБИКЕ";
+
+const captions = [
+    "There are two trillion galaxies in the universe",
+    "Each one holds hundreds of billions of stars",
+    "The chance of finding your person is almost zero",
+    "Spin the galaxy",
+    "Now touch the stars"
+];
+
+const loves = [
+    { lang: "Kyrgyz", word: "Мен сени сүйөм" },
+    { lang: "Kazakh", word: "Мен сені сүйемін" },
+    { lang: "Uzbek", word: "Men seni sevaman" },
+    { lang: "Tajik", word: "Ман туро дӯст медорам" },
+    { lang: "Tatar", word: "Мин сине яратам" },
+    { lang: "Azerbaijani", word: "Səni sevirəm" },
+    { lang: "Turkish", word: "Seni seviyorum" },
+    { lang: "Mongolian", word: "Би чамд хайртай" },
+    { lang: "Russian", word: "Я тебя люблю" },
+    { lang: "Ukrainian", word: "Я тебе кохаю" },
+    { lang: "English", word: "I love you" },
+    { lang: "Spanish", word: "Te quiero" },
+    { lang: "French", word: "Je t'aime" },
+    { lang: "Italian", word: "Ti amo" },
+    { lang: "German", word: "Ich liebe dich" },
+    { lang: "Portuguese", word: "Eu te amo" },
+    { lang: "Dutch", word: "Ik hou van jou" },
+    { lang: "Swedish", word: "Jag älskar dig" },
+    { lang: "Norwegian", word: "Jeg elsker deg" },
+    { lang: "Finnish", word: "Minä rakastan sinua" },
+    { lang: "Polish", word: "Kocham cię" },
+    { lang: "Czech", word: "Miluji tě" },
+    { lang: "Hungarian", word: "Szeretlek" },
+    { lang: "Romanian", word: "Te iubesc" },
+    { lang: "Bulgarian", word: "Обичам те" },
+    { lang: "Serbian", word: "Волим те" },
+    { lang: "Greek", word: "Σ' αγαπώ" },
+    { lang: "Armenian", word: "Ես քեզ սիրում եմ" },
+    { lang: "Georgian", word: "მიყვარხარ" },
+    { lang: "Hebrew", word: "אני אוהב אותך" },
+    { lang: "Arabic", word: "أحبك" },
+    { lang: "Persian", word: "دوستت دارم" },
+    { lang: "Hindi", word: "मैं तुमसे प्यार करता हूँ" },
+    { lang: "Chinese", word: "我爱你" },
+    { lang: "Japanese", word: "愛してる" },
+    { lang: "Korean", word: "사랑해" },
+    { lang: "Thai", word: "ฉันรักเธอ" },
+    { lang: "Vietnamese", word: "Anh yêu em" },
+    { lang: "Indonesian", word: "Aku cinta kamu" },
+    { lang: "Swahili", word: "Nakupenda" },
+    { lang: "Hawaiian", word: "Aloha au iā ʻoe" },
+    { lang: "Irish", word: "Is breá liom thú" },
+    { lang: "Latin", word: "Te amo" },
+    { lang: "Esperanto", word: "Mi amas vin" }
+];
+
+const isMobile = window.innerWidth < 768;
+const COUNT = isMobile ? 16000 : 32000;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 3000);
+camera.position.set(0, 0, 120);
+camera.lookAt(0, 0, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.8, 0.4, 0.2);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enabled = false;
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.minDistance = 40;
+controls.maxDistance = 250;
+
+const caption = document.getElementById("caption");
+const flash = document.getElementById("flash");
+const finalBox = document.getElementById("final");
+
+let phase = "start";
+let spin = false;
+let busy = false;
+let warpSpeed = 0;
+let current;
+
+function wait(ms) {
+    return new Promise(function (resolve) {
+        setTimeout(resolve, ms);
+    });
+}
+
+const tweens = [];
+
+function ease(p) {
+    return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+}
+
+function tween(duration, update) {
+    return new Promise(function (resolve) {
+        tweens.push({ start: performance.now(), duration: duration, update: update, resolve: resolve });
+    });
+}
+
+function updateTweens() {
+    const now = performance.now();
+    for (let i = tweens.length - 1; i >= 0; i--) {
+        const t = tweens[i];
+        const p = Math.min((now - t.start) / t.duration, 1);
+        t.update(ease(p));
+        if (p >= 1) {
+            tweens.splice(i, 1);
+            t.resolve();
+        }
+    }
+}
+
+function visibleSize(dist) {
+    const h = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist;
+    return { w: h * camera.aspect, h: h };
+}
+
+function makeCenter() {
+    const arr = new Float32Array(COUNT * 3);
+    for (let i = 0; i < COUNT; i++) {
+        const v = new THREE.Vector3().randomDirection().multiplyScalar(Math.random() * 0.5);
+        arr[i * 3] = v.x;
+        arr[i * 3 + 1] = v.y;
+        arr[i * 3 + 2] = v.z;
+    }
+    return arr;
+}
+
+const colors = new Float32Array(COUNT * 3);
+
+function makeGalaxy() {
+    const arr = new Float32Array(COUNT * 3);
+    const R = 45;
+    const branches = 4;
+    const twist = 0.22;
+    const inside = new THREE.Color("#ffb3d6");
+    const middle = new THREE.Color("#ff4fa0");
+    const outside = new THREE.Color("#5b4dff");
+    const c = new THREE.Color();
+
+    for (let i = 0; i < COUNT; i++) {
+        const r = Math.pow(Math.random(), 1.3) * R;
+        const branch = (i % branches) / branches * Math.PI * 2;
+        const angle = branch + r * twist;
+        const spread = 0.35 * r;
+        const rx = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * spread;
+        const rz = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * spread;
+        const ry = (Math.random() - 0.5) * 2 * Math.pow(Math.random(), 2) * (6 * (1 - r / R) + 1);
+
+        arr[i * 3] = Math.cos(angle) * r + rx;
+        arr[i * 3 + 1] = ry;
+        arr[i * 3 + 2] = Math.sin(angle) * r + rz;
+
+        const t = r / R;
+        if (t < 0.35) {
+            c.lerpColors(inside, middle, t / 0.35);
+        } else {
+            c.lerpColors(middle, outside, (t - 0.35) / 0.65);
+        }
+        colors[i * 3] = c.r;
+        colors[i * 3 + 1] = c.g;
+        colors[i * 3 + 2] = c.b;
+    }
+    return arr;
+}
+
+function makeText(word) {
+    const cw = 1200;
+    const ch = 300;
+    const cnv = document.createElement("canvas");
+    cnv.width = cw;
+    cnv.height = ch;
+    const g = cnv.getContext("2d");
+    let size = 220;
+    g.font = "bold " + size + "px Arial";
+    while (g.measureText(word).width > cw - 100) {
+        size -= 10;
+        g.font = "bold " + size + "px Arial";
+    }
+    const textWidth = g.measureText(word).width;
+    g.fillStyle = "white";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(word, cw / 2, ch / 2);
+
+    const data = g.getImageData(0, 0, cw, ch).data;
+    const pts = [];
+    for (let y = 0; y < ch; y += 2) {
+        for (let x = 0; x < cw; x += 2) {
+            if (data[(y * cw + x) * 4 + 3] > 128) {
+                pts.push(x, y);
+            }
+        }
+    }
+
+    const view = visibleSize(100);
+    const targetWidth = Math.min(view.w * 0.85, 110);
+    const sc = targetWidth / textWidth;
+    const arr = new Float32Array(COUNT * 3);
+    const total = pts.length / 2;
+
+    for (let i = 0; i < COUNT; i++) {
+        const k = Math.floor(Math.random() * total) * 2;
+        arr[i * 3] = (pts[k] - cw / 2) * sc + (Math.random() - 0.5) * sc * 2;
+        arr[i * 3 + 1] = -(pts[k + 1] - ch / 2) * sc + (Math.random() - 0.5) * sc * 2;
+        arr[i * 3 + 2] = (Math.random() - 0.5) * 3;
+    }
+    return arr;
+}
+
+function makeHeart() {
+    const view = visibleSize(100);
+    const k = Math.min(view.h * 0.5 / 2.4, view.w * 0.75 / 2.4);
+    const arr = new Float32Array(COUNT * 3);
+    let i = 0;
+
+    while (i < COUNT) {
+        const x = (Math.random() - 0.5) * 2.4;
+        const y = -1.1 + Math.random() * 2.4;
+        const a = x * x + y * y - 1;
+        const f = a * a * a - x * x * y * y * y;
+        if (f > 0) {
+            continue;
+        }
+        const depth = Math.pow(Math.min(-f, 1), 0.3);
+        arr[i * 3] = x * k;
+        arr[i * 3 + 1] = (y - 0.1) * k + view.h * 0.06;
+        arr[i * 3 + 2] = (Math.random() - 0.5) * depth * k * 0.6;
+        i++;
+    }
+    return arr;
+}
+
+function makeExplosion(base) {
+    const arr = new Float32Array(COUNT * 3);
+    for (let i = 0; i < COUNT; i++) {
+        const v = new THREE.Vector3().randomDirection().multiplyScalar(20 + Math.random() * 70);
+        arr[i * 3] = base[i * 3] * 1.5 + v.x;
+        arr[i * 3 + 1] = base[i * 3 + 1] * 1.5 + v.y;
+        arr[i * 3 + 2] = base[i * 3 + 2] * 1.5 + v.z;
+    }
+    return arr;
+}
+
+const photoColors = new Float32Array(COUNT * 3);
+const photo = new Image();
+let photoReady = false;
+photo.onload = function () {
+    photoReady = true;
+};
+photo.src = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAEAAQADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDwDmlUZOKQdas2cZLZIplIuWUPI4rbs4elVbGLJHFa0SFF+UfM2FUYzyaYEsKgh2biKP7zep9K4Px5rhW1aQNs8wlYFHBC92/H1rtfE8os9H+zxkKXG3JOML3Y14b4m1FtR1SaRXJhQ7IVzwEHSs5auwbGZIxY5JJP1plFFUSFdT4N03zpFlZckmuXQZYD1NemeCoFURng4HpXJjKnLA6cLT556ne+H9NCw8cKPWuosrJEUMQMDkZ6Vn6BbB1AYHpkc9a6u2tcEBtuOMV4rnc92EChJY7xkA4Paqh03c4YHcRwBiunhjGGHI2n04xTPIXAk2bFJ3Eg8YqXI05bHI6ppAFvk8sfXkCuF8RWVvZZa4kUDGeeua7Txh4kgiLwWOAcYZ9uefavNbuO6vnLyB5nck46k/X0Fb09FdnNVulZHLarexmZhbRllA5JNc9OsskbEL3zgV6UPDSJGZpvmbuMfLWXqlpbwKVVFTvgCu2nXS2POnh5SV2zzxlYfeUj60KQOozWzqcaNnGKxnXaa76c+dHFOHKKPlUEc81IuHJAUA1Epxx2p+3LEqw9RVMzFUkEE8Yrb8Patcadei4gDEj78YP3h7e4rHQLIQC2Gx+ZqVN0eMN8w6EVLY0e8aReRatpSXkcgIYZLAfzFJcxD5jmuA+HWs/Zb1bXeNk54XPR+4/HqPcV6bdRqyb4gMEZGO4NEdTRWOau48d/pWRdR/e9q6W7hG0HHXpWPexYzxVkswiMHFJj3qa6Qq+QKg96ABvagZ4oGKTigC4o5ArUsI+lZ9su563LCMccVQGlYRjIrVgTM4GMBFLH69B/WoLGPocVakLW9lcyhQZGbYv9KT2BHnXxQ1lljlijDMW/cqew4yT+ea8sc84rd8Z3Rk1Zo95YpksfUnn+WBWBUxXUT3CiiiqES2gzcIOOteqeCcARkjIOK8tsf+PhecV6n4OYqIgfvdc9q87Hu1jvwO7PXvDUAdVwe+CMV10EWBv3ZAOTnABxXF6NqVraQATyRr0HJ6mtyy8UWXnCMYKDjJOQa8Z3R7tNrc6DYuxxtbc/Gcd65nxbPIlq0UcrIJOQF6/5zXV2U0c8KSw87vve1Mm0+KXErwl3UEHPQD/CkpGrimeML4fkvH8+clY88YHPXNSJDBa4tIERQD+Nd34kWCENtG1PYY5Fec6vcxwXEs2AwIzx/jVqtfQxlCMdRut3UUUBUkM+MBV615v4l1NW3KAqMGKlS2WFamstqeprcvYxSv5cZeV84Crjue59q85meSX95I5Zvc8mvTwmHUldnkYrFtPlRZmuN+eQagkG4/dHTjFIYyYgyoelWbaB3VeCMA/lXfpBHnLmmzPpQTnNS3cfluAQeRmoa1TurkNEiHngc1YDFkyB84PNVBxU8b8EjJqZIWxd02YwXSPyBkBsdQPUe/evavBeotqOlvHMymeA7HI5zx1/Hr+NeGRgg7sZzXoPw91M299EpOROnkuenzryv5jI/CpTsy1qd9cxZBHXB4wKxr2LbkGujlAkzJHja+MH1rJvYj82cfhVlWOXvYutZpUAkelb99GBxgZrFnTDdKZJFxxSEcDmn4waac9+lMZrWKDIzXQWEfTismwT7tdBYJTJNawTOBiqHi+5Sy0yaSWUxpGsjDH98j5c1s2KcAgVxPxllEOjNH5gy0p4PUjaOP1FTLYaPFruVpp3dsZYkk+tQ0UU0SFFFFAFnTiftS8A16BpmrR6baq7kMW4RB1Jrzq3fy5lb0NdF4dgn1XUwFC4Hr0C1x4qmpavY6cNNxdluzq4L28v5vNll5zwik8V2nh2KcFGupWRAM4JzWbpej2lrGrxOTIOrmr0tvNnKszDHPtXjTktke1Rpzj8R6V4f1eJWhjjcKoGOvFdxZB7m2wSWz09BXzxpt/d2l8r5d1VsjB4r6D+E+pRahZ42qGUgHJyR9KxbO2Dvocv4zsG2SDy16/3eteVeKdPni0u5kjiLBULEKM19O+LNEN3bF1X58HGOwrz288MMqsRnGCWB5JFRCVnsaTpNqyPEvBmoTafpM8M+lyTCcfNvIXP1z7Vz994QtZ7yS7jtjGjsSsKkssf4V7nJ4VLMrLbkt338cVet/BaIoLCMMVzhTXYsXJLQ4ngFJ6o8Eg8GSyybAhwecnrVy48KC0iBCrtx1I719Anw/Y2iEGMM3oWxmuU8Y2CraSkRj5e2OlJV5t6mv1GKjsfMni62+z3CDIwSe1YVdh8TFVb+IKuAMj6n1rj693Du9NHzWJjyVWgHBqZCQpYEc9qhqSPjORWrOdk6szcZyMcV0WjGQ2r3EXyvGVbj1HIP5jH41za8HkE11HgbE8k1s3/AC0jIH+8OQfzrOQ472PXtHmW70+GaPlZAGA9MjPFRXse5mJByKzPh7LnS5bYud0ErR4PbByP0Nbl9hlJ6EHmqTNTmdQi+bpzWHeR46A8V016nHJBNYN5H8py3OaqxLMw/ePGaMY/Gh+vWkGDjNMR02nrwCa6LTl6cViaco4rodPUcUxM2rFfbtXl3x3nyEi7LJxx6qM/yr1ixXgGvH/j6Gjv7dDjDMTgemAf6mpY1seV0UUUyQooooAK67wXcx2lozj77N1rkav6betAhTHGcisMRBzhZGtGfJO56C3iQWa7nlPlk/e28n2qjdeNZIZmgjjk3OSd8rFdo7cfSuf0a9t31OP7YF8sPkZ7c9a6PxNounX+pQ3emXSGSdQJQynAOMZFcMcPTp/GjsliqtRWiS+CfFFxqWqJYX0AkWQkCSPqvuR6V9B/Bi+e01OO2kceU+QSTXlnw28JQ2drI6RAN/FMw+Z8fyFen+G7P7Pq9k6sEYtk57/lXnYuUHO1NaHs4CnUSTmz3m7nVrVVRWPbI7ViXscAbDRnJzjjAbjvW9Y2sU0AYSZXHzD196tX2hW8kXys3zj14PFQqMtzvdanB8rOOEEaRlljjKZ2qCOKY9qhlPygAHkqP5UeIrG4sY8wNuiB4xn5fSsfStQcy+RLkMO5PUVnZpnRo9TVuLa3ZVGwFjn5icn8BXGeL7GRrSdERtpDckY+ldct1CGXLbSORknmsnxLOp02TO45GcgdeK2iyKmkWfG/xRQpqADcESMB9K4qu8+LkbtrjEKQNxc7j61wpB/Kvfwv8JHxeMd60htOU8Gm96liXJxgVuzkY5gCoIb610XgRwNcgTdglgBWAFIDBVyMc1r+EpvI1uykGBiVfxrNscdz0rwq0lr4w1SwIwJVWZRjuOD+mPyrq7oEK2FBOe5rk9VcWPjzS7tTkXEXlSMexOcE/pXVy4ZGO/JDZOe4pxNTGvV56A8VhX68dOldFfqpJ65rBvwMdTVoTMOQYYjGaaQegGKkn4c81HTJudhp46V0WnDpxXP6eOnaui0/jB9aYmdBYDgV5P8AtH24S6024Ab96pGe2R/+sV61YdBxXC/tFWJm8KWd8oP7i4547EYpMEfP7dTSU5+WJ9eaQgjr3oEJRRRQAVJbY89MjI3VHSqSrAjqDmk9gOm07RGnuUbYxBPavWvCHhV51TemVTqCKwfhlFDe20c0g6kfSvoLwjaWyJhIw3TI7NXgYitN3TPpMDQhyqRD4b8PC2gMZRQrpgALk1BdyQabqsMn3lUdCMYru4BEpKqvJxxjr9K4Hx/A3mLcLllXkj+6O9cVtT05LlWh6NY+JoZbVDbzIF2jgmoPib8Rl8O+ALrWbZDczWybIo1P3pDgAH2zXzVd+Kdd0zVhbwWj3NgcYZHwQO+exruvDep/2kDDd2pe3bDOsy5Ue9b3cbX1Rm5qatbUZ8K/i74p8R/bIfEeleUqfNHLHGyqPbB7133hl21S6mudu1A2FUrgH3rQ0zQtP1DT0hWLYqjPyAAGt/TdLgsoGihUYAyT61NSSlK6VjWlGUYJN3Kr2SLxjOBkkiuS8bSTx6dJDE4Gcrk8EDFdnd3ixRKjoRheCO/PSuD8bzx+TKVxubkqD+tEX3Lm7xaZ8y/EyKPzZpBjAO3NefSoPIUgHOTnNen/ABCjWaxldlwRltvuK86MUjRoc/KXI/SvawrtA+Rx8eWpcobCJApqVBt+Zsheo96leJyySZG5zgD3qKdyzED7qfKBXXe5wjkbMhXJHykVY02Qw3UEwOCsg/Q5qrM5FyT0weKsLkFWUjaDmk0C3PU/EOyTT45g+4xBbhfUqGGP0zXXWsv2m3jYjqMHj261xFvNHLpkAaRXC27Qj1K7dymur0Mt/ZkaPkYUDBPUY60RNRLwHJx0rB1BeTkjNdBfHAB2/kawL5s7hjPNWIw7pcP2qE4JHTmprn/WdKg9MjimB2en44rotOI45rm9PPQV0WnngUyTo9PI4GcE0njjSV1rwXqensMs9uzRY/vqMj9RSafW/bAtCV4ORjmgaPi0xNkhuGU7SD2pBlo+FBx39K2vENi9pqk1wEZoVnKy8ZAbPf61mx+TFeOgBlhORkDkjqCPyFTcmxUIwcGkqa6DCQFsfMMjFQ0wCiiigD0P4QaqkN21lITnduXmvo/wneRyIrGQ9AFGepr41067msbyK6gYq8bZGP5V9FfDjxHDfW8E8TklsFgfUV5GOoWlzrZnvZXiVbke6PdYMykukh+6AEPbH8qj1TTlu7bZOgRSCcFc7vrVbQ9TgKKG65BBz0zW0JUfLNg8Z3Y715dux7V+Zanjet+CV+3mVHdYMnKZ4rpfD39lafpL2ssW+ZjkHj+vatHxrcwwW1w7MqqFxnPNeQalrzqBMHVkB6nt7CrjFyViacU3qex2esW2m23lNceXuO75HyD7VS1H4nw24K+TIUz/AHugrx9PEWsamEtdMs5ZQ3DMR8oPse9dNongi5kt/tfiC4NwNuRCThMjt71ooJHbGF9Db1n4rWUsDNG0iyJztPI/Mda5ceMH12OTZbzKvJ3MNo/CrVzp9leSfZba3SOJM5CdvbNXvsFvDaC3VFRFHIUc1L5VoefXTjLRnmHjUA2s3yhs8nFcGVURH5MbWyy/WvUfGdmghYA84zz6V5rLH5UlzyCSOPYivSwrvE+dzFXncz7iMRSI3YMWB7DvWUM+W+QeoOa17kb7bg7ww79vestmAjdQc813xPOYyclnZsY5xViycGMpj5hz+FQDB3Kx6jIpIG2MGGdwPHvVPVCTO28N3hksJrGZyqpyMemDg/TmvQdHuUNuqZ5Reo7j2ryHTbgQ3IkDbUbjJ7CvRtDugLRWVACMK4J7+v06VETVPQ3rxh8wz0rCvicE5FaMsrMm5geABmsu9J2kkda0TAyLs/vDzxUAOB1qa4+9xUHzZHFVcR11geVro9PbkVy+nt93mug09jgc0xM6mxbOK6Cxbclcvp8nTkGuh0+TIGCOtFgseJarpFrN4v1LR7kiOK/kAQ9i4x/WuD8UeG73wteqtzGJre4jzFLjHX+RByK9m+K+gldRh1RH8oMxWORU+5KPmQ/j0ro9GtNP8feDXg1CNVDIWwyjox3cdxhwaxV0y5K6ufMV5GXtsAq3k46L2bufxxWdXU+NPDmo+FdWuLG7R2iB/dSHo0Z5Un8vzFcu2Nxwc1cTISiiiqAK6HwX4jm0O+Xc7fZnPzqD09xXPUVM4qasy4TlTlzRPqvwx4jFxBE8U25HxjuCPau2stYk+z4G9gRhT6GvlX4aeJJLC7XT5pCI3bMTE/dPpXumh6wHi2mU4xyCa8LEUPZSt0Po8NjFVgaHxJvXfRpSqFnYYIrzjw7Y29xaRS6ozkMxxEDgD0zXpF2GvIMFsg84IrmdX0CKSUeQ8kbHk4NZRlys7Y1VB3ZuwXlhbaaqwwxW0a42leWyP6VVk1q9un+z25doTwXJ5I+lVtD8OSSOAfMfng88V6BovgmWVIyw27e3TPtUymuh0SxEpaIw/D+lr5JIQAuNwY8E+9XL/TTGmCvA64/iNegWHh6CzAQBsjk9sj0rP16GEQMWQcAk4Hf0rG13dmDp9TwjxZah1G5QuGywJry/U7cR3LAA4POSfWvZ/FscLu6qpU5IJ9a8r1yACVgNw4A/nXoYaTjoeNjoXOQbdFI0OQByQO2KyJkMdy6e+K1b2QGRWXl0yCPUVRuQskRdQSyHnPXFetBnhvcYBhscDjrUttD9oiZRH8+7gjsaqqRu5yKsW0iZBIOc9c1WwIvPZXFujpNGcfeBBGPqK1fDOt/Y51hunPlkYDZ/IGq8ErTxBAc9tr9D9Pes7UbbbIxhDf7SEYIpFXsemQ3KlF2uw3c4POfpVSaTAPUqTxXA6XrU9oNjSO0XQA84roINXhuIxiX6k1Q7l2VgX5ph7DJ4qATq7dQamHI61SA6LT34Fb9i9cvYycDmt6ykGBz1poaOqsZACBit/T5uRwDzxzXK2EwBGTW9ZScA5PWquBs6tp1vq2mS2dyTtlXhs42kcgjHoa4Pwy954N16Sy1LKabNJnzxyIZSep/2Gz+dehWcilR83So/EOhx69ZmFmKOq4yMYIPbB6j2NZtX1GnZHO/F7wzZa74Xub+MLLcQxkIy8l1xyMeuQD+FfKDYz0x619Da3J4h8GWcttBcm80l12SwtEWltz/snP3fxr58uGDTyMOAWJH50oO5MyOiiirJCiiigBVJVgQcEdDXo/gTxhnZaX0m2YcK5/iH+Neb0oJBBBII6EVlVpRqxszWjWlSldH05puseZF/rGUAD8q1LSdGcOpJx3J618+eHPGdzY+XFd7pEXjeOuPf1r0DRvFttJCHhmUrnkKea8athZ03rse1RxcKi1Pd/CslrhZCFYk4OR0r0DSZoPJXaBhRjnrXzxonipCyFJAAvX3rttL8YRomUlAYcZJHFcko2Z6NOaeqPV768VMtuUkcEVxniS8WKOSRmHlkEc9fyrmNY8Z24QuspLE9m7VwfibxxCEYtcKCRwA2STRGHMzSpWjFMi8VXiLPJuPA5LAcAV5V4n1dpWkitD1+8cVZ1/XbzU5GBzHGx6Z5/GuduomG9uORkV6NGCVrnz+JxDqNoypHIYb2Iz6U128uQsCGDfqKknTOPlyR1PpVZs7CGXkHg16cdTy2gcYO5T8h6e1Ph2k/ewfTtUULFGIYZU9RTsKCpTnmrYjYsiwB24x3X1q1curKDEQ69Cp5x/WqlkdwGMY+tTzTAHKxPvB++Of0qUMyLqFSS0Yxz+Bqtl4264Iq5cy7wSSWY96puTk5AqkBct9QnTH7w/jWtZ6pI7BSC2Tz3rmxg4qeCV423KcGgLnpNm5DAVu2UnSucibaw61rWUvPJplI6vT5ORnrit6zkOAMj8a5Kxkww69OtblnMCASDTRTOtspQB+nBrbsJWbKhRtAGSe9clZygAkcAdya2LS5Ajyowx4GR3p8yGkM+JN1bxeC7+eVViSO2bYSRvyQR/jXxs3JJr3v49+IVt9FXTI5SZrj5Tzngdfw5rwOoju2RLcKKKKokKKKKACiiigAp0bvG25HZT6g4ptFAGjba1qluf3d5IPrzWnD4x1oKFNx+Irm6KzlSg90aRqzjszqW17VLqI+deSkHoBxTEZiwd3ZvcnJrHsrtVwknHoa3LVldNwZT71x1YcnQ2jNz6j0IA3c47CmldxdSTmpkjJOTjH1pxibe0isBx2rni9TdpWuzGuYWUbuSwPIrNuIyAXUnHpXRTxsGJYcNzxWZcKNrKQMdOK7KU2jmqQRlAA9Tip9Ptprq5WKJck1H5LNOIk5LHC/WvX9I8E2+m6NC1zDmYrvmkYcjIzt+nvXXvsczdjzu60O/gO+ApOD3jbNZzvcoShDKe6ntXb6+/lSeVaIIYgcrtGDWFJbNL88uWb1PWptYm5z7CZ+2Kb5DZ+Y1rS27xc7dy+3UVEBHJwCCR+dUUUvs+V6U3ymTOORWpFBgj0q7b2XnEDZmi1w1N8EetXLOX1NUVI9KfE5VulMs6eymyV7Vs2U/AOR9a5aymJIB9K14blVXcSAO2TS2A6yznwCfvcfdxWX4s8XxaLYCeSXDYIVQeWrnNf8URaVaMRN+8xxg5P5dq8h1rVLrU7t57iV33MSAxzip3HzWHeIdWuta1Wa/u2JeQ8LnhR6Cs6iirICiiigAooooAKKKKACiiigAooooAKt2NyYWxVSilKKkrMadjqbO68xR+uatrKmT8vbsa5O3upIsc5A9a0oNSQg5YKcY5rhqYdp3R0wqpqzNW5b5cD071mzKNznGfUe1SJdqw+8T+FRuxck9KUU0EmmdF8JdITUfG9vNMgMVopmIJIyR93t69q9i8UODYOOK4X4IwqkeqXfclIx856denT8a63xFJutSMZ59a76TdkctRHneqQiWbj/APVVN4AFIx+Na12mJWbGCTVaQAqfUVdjOxh3kXAHB96zpbZG+8o+tbVwhJyBiqboQelS0XcoLbyoR5Upx6NzWnY3DwKPPgbH9+Mbv0qJVIcEcYrSt1DJyOKaQi4I0HRRTgqj+EUY96Q4xz0pFFm3mCnGBke1Utb1i106Hf8AfuDyorN1XVDbq6wYyBy3b/69cdfXDzTMzuztnkk0n2HsLqV9Pf3LTTNkk9OwqrRRTEFFFFABQOaKfFgSKW6daAGUUp5OaSgAooooAKKKKACiiigAooooAKKKKAJYp5I8YPSr0F35nBUD1rMp0bbXDehqJQTKTse1/CWbb4euQG4+0Zxvzjgdu39a3tRkDoymuL+FN2x0u8i+fasgboNvI/PNdHeT9eaqGyFLVmJfKQxJB/Gs+RlJOCea0b6UHNZm3kmtLmZDKOOKpSrznrWhKD3qoyknpSAhRckDFXohhAOahhjIPapzwABTQXLGfyqjqNyFBVSG4+76/wCAqS6uPLTIIrltTvSS+x+P4m7sfQVmzQqardbpSqtubu3+FZtKxySaShCCiiimAUUUUAFKST1pKKACiiigAooooAKKKKACiiigAooooAKKKKACiigUAdp8N7sQanJEWUebFgDaSTj37V2V3P15ry3Qrn7NqkEuWwGAIV9ufx9K9Bkl8zkEEH0qYjYkjl2JNMIpaKoRFKtQFQOcd6tkZFRlM1SZDGJgdqYwzg9KkICg5OajZucL+FMDD1m8bi3QfMeWHoPeudv+JQvQAZArp4NPSJWnkJfI3MW6k9fyrlbyXzrqSUdGY4+lZo0ZDTkUnPbim1agVRCx43bc80MRVoqWdNpBA4wM/WoqYBRRRQAUUUUAFFFFABRSnHUUlABRRRQAUUUUAFFFFAC9sUlHaigAooooAkQjj2r0LR5/tOnRSkgkjBwu0fhXnS9RXZ+DpneyaNhIQh4JPA9gKXUDeooopgIc0x9x6nFSUxulNEsj7dM0mMEEU/jnmk6+1UCKeoKRp8qqMfIf5V5+a9HkXdHtwcEc8VxOt6fJZXJO390xyprPqWzOq3akMHOOiEfpVSpbeXynzgMCMEHuKGItvGrEqehUGqMiFHKt1BqeOcA4bBBXaPamXLF23Egn19aEBDRRRTAKKKKAHIFPBp7wso3D5l9RUanHHUVNFI0Zyp3KeqmkBBRVx44poy8WAR1WqjKVODTASiiigAoopR1oAVBnr2ptWEwELH8KgPWkgEoopSMD60wEoop8Qy2KAGp96uk8GyYu3TavI+8zYI+g71zi8NWt4fk8vUoyTCAf4pOg+nvUvcDuaWmgjcMdxkU6qBBTW6U6kPSgTIuc0buaVu/HFNxgZqySUnFQ3UMU8RSRFcHjBFM84k07zwByKk0Ob1Pw8g3PaEgjnYelc26sjFWBBBwQa9JABGSOormfEmlg7ruBTu/jA/nSEc3SkkjBpKKACiiigAooooAfGm8kUrxOvO047UWzbJlNb1rDFKvABB6qf50gMFST2+b1HBpr5z8w5rbu9MjZSVJR17Y61lSxvCxWQAg98UAV6KVhg0lMApR1pKUdaAJAflAx2qM9TTifQ9BimUkADmlpBwaKYBU9om5s+lQjkgVqaXDlM+opMCneR+VP04Izin2EhS6icFAQw5cZUfWrt/bGWNjyGQj8qprbTJgrhiDSA79JFMcT7lfd/EvQ1NVO0LyWEZ3K7jGdq4H5VbHSrYhaSlpCKQwIzTCnTmn844xQOlO9hWM05A+gpYB5kuD0HJFOSNpGwDwOpqdVWNTt/E0kU2OcccdarykFCD90jmnySgd6pyyMx2pyaZDZzWsWAikZ4QNueQKyzXXyWTvlpG/AVk6lpZX54lOaQ0zFop0iMjbWBBptAwooooAK2NFvFEojcgE8A1j0UAd6FV17bsVm6nYxupOPn9fWszSNUeP91K59FY1uGTzFwxB4zmgRyN1G0T7SMD09KhrV1mPDbqyqEMKVeuaSlHQ0AHQGkpTToo3lkCRoXYnAAFADKcisxwqkn0ArpNK8Ls2JL9yg/wCeaHn8TXR2VhaWaBbeBE98ZJ/GgDjNP0LULh1YwmJP7z8V01joscCKJJNzD+6MCtaigCqLC1BYmLdu67jmpFtrdTlYIwf90VNRQAUUUUAFFFFABRRRQB//2Q==";
+
+function makePhoto() {
+    const size = 256;
+    const cnv = document.createElement("canvas");
+    cnv.width = size;
+    cnv.height = size;
+    const g = cnv.getContext("2d");
+    g.drawImage(photo, 0, 0, size, size);
+    const data = g.getImageData(0, 0, size, size).data;
+
+    const view = visibleSize(100);
+    const side = Math.min(view.h * 0.72, view.w * 0.9);
+    const n = Math.floor(Math.sqrt(COUNT * 4 / Math.PI));
+    const step = side / n;
+    const cells = [];
+
+    for (let gy = 0; gy < n; gy++) {
+        for (let gx = 0; gx < n; gx++) {
+            const u = (gx + 0.5) / n;
+            const v = (gy + 0.5) / n;
+            const dx = u - 0.5;
+            const dy = v - 0.5;
+            if (Math.sqrt(dx * dx + dy * dy) <= 0.5) {
+                cells.push(u, v);
+            }
+        }
+    }
+
+    const arr = new Float32Array(COUNT * 3);
+    const total = cells.length / 2;
+
+    for (let i = 0; i < COUNT; i++) {
+        let c = i;
+        if (c >= total) {
+            c = Math.floor(Math.random() * total);
+        }
+        const u = cells[c * 2];
+        const v = cells[c * 2 + 1];
+        const dx = u - 0.5;
+        const dy = v - 0.5;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const edge = Math.min(1, (0.5 - dist) / 0.1);
+        const k = (Math.floor(v * (size - 1)) * size + Math.floor(u * (size - 1))) * 4;
+        const r = data[k] / 255;
+        const gr = data[k + 1] / 255;
+        const b = data[k + 2] / 255;
+
+        arr[i * 3] = dx * side + (Math.random() - 0.5) * step * 0.5;
+        arr[i * 3 + 1] = -dy * side + view.h * 0.04 + (Math.random() - 0.5) * step * 0.5;
+        arr[i * 3 + 2] = (r + gr + b) / 3 * 2 - 1;
+        photoColors[i * 3] = r * edge;
+        photoColors[i * 3 + 1] = gr * edge;
+        photoColors[i * 3 + 2] = b * edge;
+    }
+    geometry.attributes.aPhoto.needsUpdate = true;
+    uniforms.uPhotoSize.value = step * (window.innerHeight / view.h) * 1.6;
+    return arr;
+}
+
+const center = makeCenter();
+const galaxy = makeGalaxy();
+current = center;
+
+const randoms = new Float32Array(COUNT);
+for (let i = 0; i < COUNT; i++) {
+    randoms[i] = Math.random();
+}
+
+const geometry = new THREE.BufferGeometry();
+geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(center), 3));
+geometry.setAttribute("aFrom", new THREE.BufferAttribute(new Float32Array(center), 3));
+geometry.setAttribute("aTo", new THREE.BufferAttribute(new Float32Array(center), 3));
+geometry.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
+geometry.setAttribute("aRandom", new THREE.BufferAttribute(randoms, 1));
+geometry.setAttribute("aPhoto", new THREE.BufferAttribute(photoColors, 3));
+
+const uniforms = {
+    uProgress: { value: 0 },
+    uTime: { value: 0 },
+    uSize: { value: isMobile ? 2.6 : 2.2 },
+    uPixelRatio: { value: renderer.getPixelRatio() },
+    uPink: { value: 0 },
+    uPhoto: { value: 0 },
+    uPhotoSize: { value: 4 }
+};
+
+const material = new THREE.ShaderMaterial({
+    uniforms: uniforms,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    vertexShader: `
+        uniform float uProgress;
+        uniform float uTime;
+        uniform float uSize;
+        uniform float uPixelRatio;
+        uniform float uPink;
+        uniform float uPhoto;
+        uniform float uPhotoSize;
+        attribute vec3 aPhoto;
+        attribute vec3 aFrom;
+        attribute vec3 aTo;
+        attribute vec3 aColor;
+        attribute float aRandom;
+        varying vec3 vColor;
+
+        void main() {
+            float p = clamp((uProgress - aRandom * 0.3) / 0.7, 0.0, 1.0);
+            p = p * p * (3.0 - 2.0 * p);
+            vec3 pos = mix(aFrom, aTo, p);
+
+            float s = sin(p * 3.14159);
+            pos.x += sin(uTime * 2.0 + aRandom * 50.0) * s * 4.0;
+            pos.y += cos(uTime * 2.0 + aRandom * 30.0) * s * 4.0;
+            pos.z += sin(aRandom * 80.0) * s * 12.0;
+
+            pos += vec3(
+                sin(uTime + aRandom * 100.0),
+                cos(uTime * 1.3 + aRandom * 60.0),
+                sin(uTime * 0.7 + aRandom * 40.0)
+            ) * 0.12;
+
+            vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+            gl_Position = projectionMatrix * mv;
+            gl_PointSize = mix(uSize * (0.4 + aRandom), uPhotoSize, uPhoto) * uPixelRatio * (100.0 / -mv.z);
+
+            vec3 pink = mix(vec3(1.0, 0.2, 0.5), vec3(1.0, 0.75, 0.9), aRandom * aRandom);
+            vColor = mix(mix(aColor, pink, uPink), aPhoto * 0.8, uPhoto);
+        }
+    `,
+    fragmentShader: `
+        varying vec3 vColor;
+
+        void main() {
+            float d = length(gl_PointCoord - 0.5);
+            float a = pow(1.0 - smoothstep(0.0, 0.5, d), 1.8);
+            if (a < 0.01) discard;
+            gl_FragColor = vec4(vColor * a, a);
+        }
+    `
+});
+
+const points = new THREE.Points(geometry, material);
+points.visible = false;
+scene.add(points);
+
+function morph(target, duration) {
+    geometry.attributes.aFrom.array.set(current);
+    geometry.attributes.aTo.array.set(target);
+    geometry.attributes.aFrom.needsUpdate = true;
+    geometry.attributes.aTo.needsUpdate = true;
+    uniforms.uProgress.value = 0;
+    current = target;
+    return tween(duration, function (p) {
+        uniforms.uProgress.value = p;
+    });
+}
+
+function makeBackgroundStars() {
+    const count = 4000;
+    const arr = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+        const v = new THREE.Vector3().randomDirection().multiplyScalar(400 + Math.random() * 500);
+        arr[i * 3] = v.x;
+        arr[i * 3 + 1] = v.y;
+        arr[i * 3 + 2] = v.z;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(arr, 3));
+    const mat = new THREE.PointsMaterial({
+        color: 0xffffff,
+        size: 1.3,
+        sizeAttenuation: false,
+        transparent: true,
+        opacity: 0.7
+    });
+    return new THREE.Points(geo, mat);
+}
+
+const bgStars = makeBackgroundStars();
+scene.add(bgStars);
+
+const WARP_COUNT = 1500;
+const warpData = [];
+const warpPositions = new Float32Array(WARP_COUNT * 6);
+
+for (let i = 0; i < WARP_COUNT; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const r = 4 + Math.random() * 70;
+    warpData.push({
+        x: Math.cos(angle) * r,
+        y: Math.sin(angle) * r,
+        z: -880 + Math.random() * 1000
+    });
+}
+
+const warpGeo = new THREE.BufferGeometry();
+warpGeo.setAttribute("position", new THREE.BufferAttribute(warpPositions, 3));
+const warpMat = new THREE.LineBasicMaterial({
+    color: 0xbfd4ff,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending
+});
+const warpLines = new THREE.LineSegments(warpGeo, warpMat);
+scene.add(warpLines);
+
+function updateWarp() {
+    if (!warpLines.visible) {
+        return;
+    }
+    const len = Math.max(warpSpeed * 5, 0.5);
+    for (let i = 0; i < WARP_COUNT; i++) {
+        const s = warpData[i];
+        s.z += warpSpeed;
+        if (s.z > 120) {
+            s.z -= 1000;
+        }
+        warpPositions[i * 6] = s.x;
+        warpPositions[i * 6 + 1] = s.y;
+        warpPositions[i * 6 + 2] = s.z;
+        warpPositions[i * 6 + 3] = s.x;
+        warpPositions[i * 6 + 4] = s.y;
+        warpPositions[i * 6 + 5] = s.z - len;
+    }
+    warpGeo.attributes.position.needsUpdate = true;
+}
+
+let voice = null;
+
+function pickVoice() {
+    if (!("speechSynthesis" in window)) {
+        return;
+    }
+    const voices = speechSynthesis.getVoices().filter(function (v) {
+        return v.lang.toLowerCase().startsWith("en");
+    });
+    const prefs = [
+        /(Guy|Andrew|Christopher|Eric|Davis|Brian|Ryan|Roger|Steffan).*Natural/i,
+        /Natural/i,
+        /Google UK English Male/i,
+        /Daniel/i,
+        /Arthur/i,
+        /Alex/i,
+        /Aaron/i,
+        /Google US English/i
+    ];
+    voice = null;
+    for (let p = 0; p < prefs.length && voice === null; p++) {
+        for (let i = 0; i < voices.length; i++) {
+            if (prefs[p].test(voices[i].name)) {
+                voice = voices[i];
+                break;
+            }
+        }
+    }
+    if (voice === null && voices.length > 0) {
+        voice = voices[0];
+    }
+}
+
+if ("speechSynthesis" in window) {
+    pickVoice();
+    speechSynthesis.onvoiceschanged = pickVoice;
+}
+
+function speak(text) {
+    return new Promise(function (resolve) {
+        if (!("speechSynthesis" in window)) {
+            resolve();
+            return;
+        }
+        const u = new SpeechSynthesisUtterance(text.replace(/…/g, "..."));
+        u.lang = "en-US";
+        if (voice) {
+            u.voice = voice;
+        }
+        u.rate = 0.8;
+        u.pitch = 0.75;
+        u.volume = 1;
+        let done = false;
+        function finish() {
+            if (!done) {
+                done = true;
+                resolve();
+            }
+        }
+        u.onend = finish;
+        u.onerror = finish;
+        setTimeout(finish, 12000);
+        speechSynthesis.speak(u);
+    });
+}
+
+let audio = null;
+
+function makeImpulse(ctx, seconds) {
+    const len = Math.floor(ctx.sampleRate * seconds);
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+        const data = buf.getChannelData(ch);
+        for (let i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+        }
+    }
+    return buf;
+}
+
+function makeNoise(ctx) {
+    const len = ctx.sampleRate * 2;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+        data[i] = Math.random() * 2 - 1;
+    }
+    return buf;
+}
+
+function initAudio() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) {
+        return;
+    }
+    const ctx = new AC();
+    const master = ctx.createGain();
+    master.gain.value = 0.55;
+    const comp = ctx.createDynamicsCompressor();
+    master.connect(comp);
+    comp.connect(ctx.destination);
+    const reverb = ctx.createConvolver();
+    reverb.buffer = makeImpulse(ctx, 4);
+    reverb.connect(master);
+    audio = { ctx: ctx, master: master, reverb: reverb, noise: makeNoise(ctx), pad: null };
+}
+
+function out(node, dry, wet) {
+    const d = audio.ctx.createGain();
+    d.gain.value = dry;
+    node.connect(d);
+    d.connect(audio.master);
+    const w = audio.ctx.createGain();
+    w.gain.value = wet;
+    node.connect(w);
+    w.connect(audio.reverb);
+}
+
+function startPad() {
+    if (!audio) {
+        return;
+    }
+    const ctx = audio.ctx;
+    const now = ctx.currentTime;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.045, now + 6);
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 500;
+    filter.Q.value = 2;
+    filter.connect(gain);
+    out(gain, 0.6, 0.9);
+
+    const freqs = [55, 82.41, 110, 164.81];
+    const oscs = [];
+    for (let i = 0; i < freqs.length; i++) {
+        const detunes = [-8, 8];
+        for (let j = 0; j < detunes.length; j++) {
+            const o = ctx.createOscillator();
+            o.type = "sawtooth";
+            o.frequency.value = freqs[i];
+            o.detune.value = detunes[j];
+            o.connect(filter);
+            o.start();
+            oscs.push(o);
+        }
+    }
+
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 0.07;
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.value = 250;
+    lfo.connect(lfoGain);
+    lfoGain.connect(filter.frequency);
+    lfo.start();
+
+    audio.pad = { oscs: oscs, filter: filter, gain: gain };
+}
+
+function setPad(freqs, brightness, seconds) {
+    if (!audio || !audio.pad) {
+        return;
+    }
+    const now = audio.ctx.currentTime;
+    for (let i = 0; i < audio.pad.oscs.length; i++) {
+        audio.pad.oscs[i].frequency.setTargetAtTime(freqs[Math.floor(i / 2)], now, seconds / 3);
+    }
+    audio.pad.filter.frequency.setTargetAtTime(brightness, now, seconds / 3);
+}
+
+function riser(seconds) {
+    if (!audio) {
+        return;
+    }
+    const ctx = audio.ctx;
+    const now = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = audio.noise;
+    src.loop = true;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.Q.value = 3;
+    filter.frequency.setValueAtTime(150, now);
+    filter.frequency.exponentialRampToValueAtTime(5000, now + seconds);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.35, now + seconds);
+    gain.gain.linearRampToValueAtTime(0, now + seconds + 0.1);
+    src.connect(filter);
+    filter.connect(gain);
+    out(gain, 1, 0.4);
+    src.start(now);
+    src.stop(now + seconds + 0.2);
+
+    const o = ctx.createOscillator();
+    o.type = "sine";
+    o.frequency.setValueAtTime(80, now);
+    o.frequency.exponentialRampToValueAtTime(400, now + seconds);
+    const og = ctx.createGain();
+    og.gain.setValueAtTime(0, now);
+    og.gain.linearRampToValueAtTime(0.12, now + seconds);
+    og.gain.linearRampToValueAtTime(0, now + seconds + 0.1);
+    o.connect(og);
+    out(og, 1, 0.3);
+    o.start(now);
+    o.stop(now + seconds + 0.2);
+}
+
+function boom(power) {
+    if (!audio) {
+        return;
+    }
+    const ctx = audio.ctx;
+    const now = ctx.currentTime;
+
+    const o = ctx.createOscillator();
+    o.type = "sine";
+    o.frequency.setValueAtTime(75, now);
+    o.frequency.exponentialRampToValueAtTime(28, now + 2.5);
+    const og = ctx.createGain();
+    og.gain.setValueAtTime(0.9 * power, now);
+    og.gain.exponentialRampToValueAtTime(0.001, now + 3);
+    o.connect(og);
+    out(og, 1, 0.3);
+    o.start(now);
+    o.stop(now + 3.1);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(200, now);
+    filter.frequency.linearRampToValueAtTime(1400, now + 0.15);
+    filter.frequency.exponentialRampToValueAtTime(250, now + 4);
+    const bg = ctx.createGain();
+    bg.gain.setValueAtTime(0.28 * power, now);
+    bg.gain.exponentialRampToValueAtTime(0.001, now + 5);
+    filter.connect(bg);
+    out(bg, 1, 0.8);
+    const notes = [55, 82.41, 110, 130.81];
+    for (let i = 0; i < notes.length; i++) {
+        const s = ctx.createOscillator();
+        s.type = "sawtooth";
+        s.frequency.value = notes[i];
+        s.detune.value = (Math.random() - 0.5) * 20;
+        s.connect(filter);
+        s.start(now);
+        s.stop(now + 5.1);
+    }
+
+    const n = ctx.createBufferSource();
+    n.buffer = audio.noise;
+    const nf = ctx.createBiquadFilter();
+    nf.type = "lowpass";
+    nf.frequency.value = 900;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.6 * power, now);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+    n.connect(nf);
+    nf.connect(ng);
+    out(ng, 1, 0.6);
+    n.start(now);
+    n.stop(now + 1.6);
+}
+
+function chime() {
+    if (!audio) {
+        return;
+    }
+    const ctx = audio.ctx;
+    const now = ctx.currentTime;
+    const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66];
+    const f = notes[Math.floor(Math.random() * notes.length)];
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(0.12, now + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 2.5);
+    out(g, 0.5, 1);
+    const types = ["sine", "triangle"];
+    for (let i = 0; i < 2; i++) {
+        const o = ctx.createOscillator();
+        o.type = types[i];
+        o.frequency.value = f * (i + 1);
+        o.connect(g);
+        o.start(now);
+        o.stop(now + 2.6);
+    }
+}
+
+function thump(when, volume) {
+    if (!audio) {
+        return;
+    }
+    const ctx = audio.ctx;
+    const t = ctx.currentTime + when;
+    const o = ctx.createOscillator();
+    o.type = "sine";
+    o.frequency.setValueAtTime(60, t);
+    o.frequency.exponentialRampToValueAtTime(38, t + 0.15);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(volume, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+    o.connect(g);
+    out(g, 1, 0.2);
+    o.start(t);
+    o.stop(t + 0.4);
+}
+
+async function say(text, time) {
+    caption.textContent = text;
+    caption.style.opacity = "1";
+    await Promise.all([wait(time), speak(text)]);
+    caption.style.opacity = "0";
+    await wait(1300);
+}
+
+function moveCamera(target, duration) {
+    const from = camera.position.clone();
+    return tween(duration, function (p) {
+        camera.position.lerpVectors(from, target, p);
+        camera.lookAt(0, 0, 0);
+    });
+}
+
+async function story() {
+    phase = "warp";
+    document.body.classList.add("cinema");
+    riser(5);
+    tween(1500, function (p) {
+        warpMat.opacity = p * 0.9;
+    });
+    say("Far, far away from here…", 3000);
+    await tween(3500, function (p) {
+        warpSpeed = 0.5 + p * 22;
+    });
+    await wait(1500);
+
+    flash.style.transition = "opacity 0.25s";
+    flash.style.opacity = "1";
+    await wait(300);
+
+    boom(1);
+    warpLines.visible = false;
+    points.visible = true;
+    phase = "galaxy";
+    spin = true;
+    morph(galaxy, 5000);
+
+    flash.style.transition = "opacity 2.5s";
+    flash.style.opacity = "0";
+
+    const dist = camera.aspect < 1 ? 150 : 100;
+    await moveCamera(new THREE.Vector3(0, dist * 0.45, dist * 0.85), 6000);
+
+    controls.target.set(0, 0, 0);
+    controls.enabled = true;
+
+    for (let i = 0; i < captions.length; i++) {
+        await say(captions[i], 3500);
+    }
+    await wait(7000);
+
+    controls.enabled = false;
+    await say("But among all of these stars…", 3000);
+
+    phase = "text";
+    spin = false;
+    const r0 = points.rotation.y;
+    const r1 = Math.round(r0 / (Math.PI * 2)) * Math.PI * 2;
+    tween(3500, function (p) {
+        points.rotation.y = r0 + (r1 - r0) * p;
+    });
+    moveCamera(new THREE.Vector3(0, 0, 100), 3500);
+    if (photoReady) {
+        tween(4000, function (p) {
+            uniforms.uPhoto.value = p;
+        });
+        await morph(makePhoto(), 4500);
+    } else {
+        tween(4000, function (p) {
+            uniforms.uPink.value = p * 0.7;
+        });
+        await morph(makeText(NAME), 4500);
+    }
+
+    await say("…I found you", 4500);
+    await wait(800);
+
+    const pink0 = uniforms.uPink.value;
+    const photo0 = uniforms.uPhoto.value;
+    tween(3000, function (p) {
+        uniforms.uPink.value = pink0 + (1 - pink0) * p;
+        uniforms.uPhoto.value = photo0 * (1 - p);
+        bloom.strength = 0.8 + p * 0.5;
+    });
+    setPad([43.65, 87.31, 130.81, 174.61], 1400, 6);
+    document.body.classList.remove("cinema");
+    await morph(makeHeart(), 4500);
+    phase = "heart";
+
+    await wait(800);
+    finalBox.style.opacity = "1";
+    await wait(1500);
+    speak("You are the most beautiful thing in this universe");
+}
+
+let deck = [];
+
+function nextLove() {
+    if (deck.length === 0) {
+        deck = loves.slice();
+        for (let i = deck.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = deck[i];
+            deck[i] = deck[j];
+            deck[j] = tmp;
+        }
+    }
+    return deck.pop();
+}
+
+function showLove(x, y) {
+    const item = nextLove();
+    const el = document.createElement("div");
+    el.className = "love";
+    const word = document.createElement("div");
+    word.className = "word";
+    word.textContent = item.word;
+    const lang = document.createElement("div");
+    lang.className = "lang";
+    lang.textContent = item.lang;
+    el.appendChild(word);
+    el.appendChild(lang);
+    const margin = Math.min(140, window.innerWidth / 2 - 10);
+    el.style.left = Math.max(margin, Math.min(window.innerWidth - margin, x)) + "px";
+    el.style.top = Math.max(60, y) + "px";
+    document.body.appendChild(el);
+    setTimeout(function () {
+        el.remove();
+    }, 3600);
+}
+
+async function explode() {
+    if (busy) {
+        return;
+    }
+    busy = true;
+    boom(0.45);
+    const heart = current;
+    await morph(makeExplosion(heart), 900);
+    await morph(heart, 2800);
+    busy = false;
+}
+
+let lastBeat = 0;
+let downX = 0;
+let downY = 0;
+let downTime = 0;
+
+renderer.domElement.addEventListener("pointerdown", function (e) {
+    downX = e.clientX;
+    downY = e.clientY;
+    downTime = performance.now();
+});
+
+renderer.domElement.addEventListener("pointerup", function (e) {
+    const moved = Math.abs(e.clientX - downX) + Math.abs(e.clientY - downY);
+    if (moved > 12 || performance.now() - downTime > 500) {
+        return;
+    }
+    if (phase === "galaxy" || phase === "text" || phase === "heart") {
+        showLove(e.clientX, e.clientY);
+        chime();
+    }
+    if (phase === "heart") {
+        explode();
+    }
+});
+
+document.getElementById("startBtn").addEventListener("click", function () {
+    if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(function () {});
+    }
+    initAudio();
+    startPad();
+    const start = document.getElementById("start");
+    start.style.opacity = "0";
+    setTimeout(function () {
+        start.style.display = "none";
+    }, 1500);
+    story();
+});
+
+window.addEventListener("resize", function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    composer.setSize(window.innerWidth, window.innerHeight);
+    bloom.resolution.set(window.innerWidth, window.innerHeight);
+});
+
+const clock = new THREE.Clock();
+
+function loop() {
+    const dt = clock.getDelta();
+    const t = clock.elapsedTime;
+    uniforms.uTime.value = t;
+
+    updateTweens();
+    updateWarp();
+
+    if (spin) {
+        points.rotation.y += dt * 0.08;
+    }
+
+    if (phase === "heart" && !busy) {
+        const pulse = Math.pow(Math.abs(Math.sin(t * 2.2)), 10);
+        if (pulse > 0.3 && lastBeat <= 0.3) {
+            thump(0, 0.5);
+            thump(0.2, 0.3);
+        }
+        lastBeat = pulse;
+        points.scale.setScalar(1 + pulse * 0.08);
+    } else {
+        points.scale.setScalar(1);
+    }
+
+    bgStars.rotation.y += dt * 0.005;
+
+    if (controls.enabled) {
+        controls.update();
+    }
+
+    composer.render();
+    requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+
+</body>
+</html>
